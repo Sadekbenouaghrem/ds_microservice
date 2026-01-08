@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: eureka-server
+
+server:
+  port: 8761
+
+eureka:
+  instance:
+    hostname: eureka
+    preferIpAddress: false
+  client:
+    registerWithEureka: false
+    fetchRegistry: false
+    serviceUrl:
+      defaultZone: http://eureka:8761/eureka/
+  server:
+    enableSelfPreservation: false
+    evictionIntervalTimerInMs: 1000
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"

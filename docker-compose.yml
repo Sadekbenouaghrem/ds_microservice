@@ -1,0 +1,46 @@
+﻿services:
+  eureka:
+    build: ./eureka-server
+    ports: ["8761:8761"]
+    networks: [sdiig-net]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8761/eureka/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  gateway:
+    build: ./gateway
+    ports: ["8080:8080"]
+    depends_on:
+      eureka:
+        condition: service_started
+      product-service:
+        condition: service_started
+      user-service:
+        condition: service_started
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka:8761/eureka/
+    networks: [sdiig-net]
+
+  user-service:
+    build: ./user-service
+    ports: ["8000:8000"]
+    networks: [sdiig-net]
+
+  product-service:
+    build: ./product-service
+    ports: ["8081:8081"]
+    networks: [sdiig-net]
+
+  frontend:
+    image: nginx:alpine
+    ports: ["3000:80"]
+    volumes: ['./frontend:/usr/share/nginx/html:ro']
+    networks: [sdiig-net]
+
+networks:
+  sdiig-net:
+    driver: bridge

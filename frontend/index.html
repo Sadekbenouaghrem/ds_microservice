@@ -1,0 +1,154 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>SDIIGShop - Test tous les services</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; background: #f5f5f5; padding: 20px; }
+    .container { max-width: 1200px; margin: 0 auto; }
+    h1 { color: #333; margin-bottom: 30px; }
+    .services { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+    .service-card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    .service-card h2 { color: #007bff; margin-bottom: 15px; font-size: 18px; }
+    button { padding: 10px 15px; background: #007bff; color: white; border: none; cursor: pointer; border-radius: 5px; margin: 5px 5px 5px 0; font-size: 14px; }
+    button:hover { background: #0056b3; }
+    button.secondary { background: #6c757d; }
+    button.secondary:hover { background: #5a6268; }
+    button.success { background: #28a745; }
+    button.success:hover { background: #218838; }
+    pre { background: #f9f9f9; padding: 15px; border-radius: 5px; overflow-x: auto; border: 1px solid #ddd; font-size: 12px; max-height: 300px; overflow-y: auto; margin-top: 10px; }
+    .status { padding: 10px; border-radius: 5px; margin-top: 10px; font-weight: bold; }
+    .status.success { background: #d4edda; color: #155724; }
+    .status.error { background: #f8d7da; color: #721c24; }
+    .status.warning { background: #fff3cd; color: #856404; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🛍️ SDIIGShop - Test Services</h1>
+    
+    <div class="services">
+      <!-- PRODUCT SERVICE -->
+      <div class="service-card">
+        <h2>📦 Product Service (8081)</h2>
+        <button onclick="testProductHealth()">Health Check</button>
+        <button onclick="testProductCount()" class="secondary">Count Products</button>
+        <button onclick="testProducts()" class="success">GET All Products</button>
+        <pre id="product-out"></pre>
+      </div>
+
+      <!-- GATEWAY -->
+      <div class="service-card">
+        <h2>🚪 API Gateway (8080)</h2>
+        <button onclick="testGatewayHealth()">Health Check</button>
+        <button onclick="testGatewayProducts()" class="success">GET via Gateway</button>
+        <pre id="gateway-out"></pre>
+      </div>
+
+      <!-- EUREKA -->
+      <div class="service-card">
+        <h2>🔍 Eureka Server (8761)</h2>
+        <button onclick="testEurekaHealth()">Check Status</button>
+        <button onclick="testRegisteredServices()" class="success">List Services</button>
+        <pre id="eureka-out"></pre>
+      </div>
+
+      <!-- USER SERVICE -->
+      <div class="service-card">
+        <h2>👤 User Service (8000)</h2>
+        <button onclick="testUserHealth()">Health Check</button>
+        <pre id="user-out"></pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Product Service Tests
+    async function testProductHealth() {
+      try {
+        const res = await fetch('http://localhost:8081/api/products/health');
+        const data = await res.text();
+        document.getElementById('product-out').innerText = '✅ Status: ' + data;
+      } catch (e) {
+        document.getElementById('product-out').innerText = '❌ Error: ' + e.message;
+      }
+    }
+
+    async function testProductCount() {
+      try {
+        const res = await fetch('http://localhost:8081/api/products/count');
+        const count = await res.json();
+        document.getElementById('product-out').innerText = `📊 Total Products: ${count}`;
+      } catch (e) {
+        document.getElementById('product-out').innerText = '❌ Error: ' + e.message;
+      }
+    }
+
+    async function testProducts() {
+      try {
+        const res = await fetch('http://localhost:8081/api/products');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        document.getElementById('product-out').innerText = JSON.stringify(data, null, 2);
+      } catch (e) {
+        document.getElementById('product-out').innerText = '❌ Error: ' + e.message;
+      }
+    }
+
+    // Gateway Tests
+    async function testGatewayHealth() {
+      try {
+        const res = await fetch('http://localhost:8080/health');
+        const data = await res.text();
+        document.getElementById('gateway-out').innerText = '✅ Gateway OK';
+      } catch (e) {
+        document.getElementById('gateway-out').innerText = '❌ Error: ' + e.message;
+      }
+    }
+
+    async function testGatewayProducts() {
+      try {
+        const res = await fetch('http://localhost:8080/api/products');
+        const data = await res.json();
+        document.getElementById('gateway-out').innerText = JSON.stringify(data, null, 2);
+      } catch (e) {
+        document.getElementById('gateway-out').innerText = '❌ Error: ' + e.message;
+      }
+    }
+
+    // Eureka Tests
+    async function testEurekaHealth() {
+      try {
+        const res = await fetch('http://localhost:8761/eureka/status');
+        const data = await res.text();
+        document.getElementById('eureka-out').innerText = '✅ Eureka Running';
+      } catch (e) {
+        document.getElementById('eureka-out').innerText = '❌ Error: ' + e.message;
+      }
+    }
+
+    async function testRegisteredServices() {
+      try {
+        const res = await fetch('http://localhost:8761/eureka/apps');
+        const xml = await res.text();
+        const services = xml.match(/<name>([^<]+)<\/name>/g) || [];
+        document.getElementById('eureka-out').innerText = '📋 Services:\n' + services.map(s => s.replace(/<[^>]+>/g, '')).join('\n');
+      } catch (e) {
+        document.getElementById('eureka-out').innerText = '❌ Error: ' + e.message;
+      }
+    }
+
+    // User Service Tests
+    async function testUserHealth() {
+      try {
+        const res = await fetch('http://localhost:8000/api/health');
+        const data = await res.json();
+        document.getElementById('user-out').innerText = JSON.stringify(data, null, 2);
+      } catch (e) {
+        document.getElementById('user-out').innerText = '❌ Error: ' + e.message;
+      }
+    }
+  </script>
+</body>
+</html>

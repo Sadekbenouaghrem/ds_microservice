@@ -1,0 +1,33 @@
+﻿server:
+  port: 8081
+spring:
+  application:
+    name: product-service
+  r2dbc:
+    enabled: false
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+    defer-datasource-initialization: false
+  datasource:
+    url: jdbc:h2:mem:testdb
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: password
+  h2:
+    console:
+      enabled: true
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+      data-locations: classpath:data.sql
+      continue-on-error: false
+eureka:
+  client:
+    service-url:
+      defaultZone: http://eureka:8761/eureka/
+logging:
+  level:
+    org.springframework.web: DEBUG
